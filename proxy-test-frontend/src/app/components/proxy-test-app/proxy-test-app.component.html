@@ -1,0 +1,59 @@
+<div *ngIf="applicationNode" class="component">
+    <div class="proxy-section">
+        <!-- Header Card -->
+        <ur-thing-card class="header-card">
+            <ur-thing-card-header>
+                {{ "application.nodes.proxy-test-app.title" | translate }}
+            </ur-thing-card-header>
+            
+            <div class="header-content">
+                <ur-label [label]="'application.nodes.proxy-test-app.description' | translate"></ur-label>
+                
+                <div class="controls-row">
+                    <ur-button
+                        type="cta"
+                        (clicked)="refreshIframe()"
+                        [attr.data-testid]="'proxy-test-refresh-btn'">
+                        {{ "application.nodes.proxy-test-app.refresh" | translate }}
+                    </ur-button>
+                </div>
+                
+                <div *ngIf="backendUrl" class="url-display">
+                    <ur-label [label]="'Proxy URL:'"></ur-label>
+                    <code>{{ backendUrl }}/proxy/</code>
+                </div>
+            </div>
+        </ur-thing-card>
+        
+        <!-- Iframe Content Area -->
+        <div class="content">
+            <iframe 
+                [src]="getProxiedUrl()"
+                class="proxied-iframe"
+                title="Proxied External Content"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals">
+                <p>Your browser does not support iframes.</p>
+            </iframe>
+        </div>
+        
+        <!-- Info Card -->
+        <ur-thing-card class="info-card">
+            <ur-thing-card-header>
+                {{ "application.nodes.proxy-test-app.how-it-works" | translate }}
+            </ur-thing-card-header>
+            
+            <div class="info-content">
+                <ol class="steps-list">
+                    <li>{{ "application.nodes.proxy-test-app.step1" | translate }}</li>
+                    <li>{{ "application.nodes.proxy-test-app.step2" | translate }}</li>
+                    <li>{{ "application.nodes.proxy-test-app.step3" | translate }}</li>
+                    <li>{{ "application.nodes.proxy-test-app.step4" | translate }}</li>
+                </ol>
+            </div>
+            
+            <ur-thing-card-footer>
+                <ur-label [label]="'application.nodes.proxy-test-app.config-hint' | translate"></ur-label>
+            </ur-thing-card-footer>
+        </ur-thing-card>
+    </div>
+</div>

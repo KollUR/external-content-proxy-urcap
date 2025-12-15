@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test External Server</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #eee;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .card h3 {
+            color: #e94560;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        .success-banner {
+            background: linear-gradient(90deg, rgba(76, 175, 80, 0.2), rgba(76, 175, 80, 0.1));
+            border-left: 4px solid #4CAF50;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .success-banner strong {
+            color: #4CAF50;
+            font-size: 1.1rem;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { color: #888; }
+        .info-value { 
+            color: #fff; 
+            font-family: 'Consolas', monospace;
+            word-break: break-all;
+        }
+        .proxy-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .proxy-badge.via-proxy {
+            background: #4CAF50;
+            color: white;
+        }
+        .proxy-badge.direct {
+            background: #ff9800;
+            color: white;
+        }
+        button {
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 5px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .cookie-display {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+            word-break: break-all;
+            min-height: 50px;
+        }
+        #dynamic-content .card {
+            background: rgba(233, 69, 96, 0.1);
+            border-color: rgba(233, 69, 96, 0.3);
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .timestamp {
+            font-size: 0.85rem;
+            color: #888;
+            text-align: center;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Test External Server</h1>
+        
+        <div class="success-banner">
+            <strong>✅ Success!</strong><br>
+            If you can see this page through the proxy, the reverse proxy is working correctly!
+        </div>
+
+        <div class="card">
+            <h3>📡 Connection Info</h3>
+            <div class="info-row">
+                <span class="info-label">Current URL</span>
+                <span class="info-value" id="url"></span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Loaded Via</span>
+                <span class="info-value"><span class="proxy-badge direct" id="loaded-via">Direct Access</span></span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Server Time</span>
+                <span class="info-value" id="server-time"></span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Client IP (via header)</span>
+                <span class="info-value" id="client-ip">Check server logs</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🍪 Cookie Test</h3>
+            <p style="color: #888; margin-bottom: 10px;">
+                Tests if cookies work properly through the proxy (third-party → first-party conversion).
+            </p>
+            <div class="button-row">
+                <button onclick="setCookie()">Set Test Cookie</button>
+                <button onclick="getCookie()">Read Cookies</button>
+                <button onclick="clearCookies()">Clear Cookies</button>
+            </div>
+            <div class="cookie-display" id="cookie-display">No cookies detected yet...</div>
+        </div>
+
+        <div class="card">
+            <h3>🎨 Interactive Test</h3>
+            <p style="color: #888; margin-bottom: 10px;">
+                Tests JavaScript execution and dynamic content updates.
+            </p>
+            <div class="button-row">
+                <button onclick="changeTheme()">Change Theme</button>
+                <button onclick="addContent()">Add Dynamic Content</button>
+                <button onclick="testFetch()">Test Fetch API</button>
+            </div>
+            <div id="dynamic-content" style="margin-top: 15px;"></div>
+        </div>
+
+        <div class="card">
+            <h3>📋 How It Works</h3>
+            <ol style="padding-left: 20px; line-height: 1.8; color: #ccc;">
+                <li>Your Angular app requests <code style="background: rgba(233,69,96,0.2); padding: 2px 6px; border-radius: 4px;">/proxy/</code></li>
+                <li>URCap ingress routes to the Nginx container</li>
+                <li>Nginx forwards the request to this test server</li>
+                <li>Nginx rewrites cookies from third-party to first-party</li>
+                <li>Content displays without CSP or cookie issues ✅</li>
+            </ol>
+        </div>
+
+        <p class="timestamp">Page loaded at: <span id="timestamp"></span></p>
+    </div>
+
+    <script>
+        // Initialize page info
+        document.getElementById('url').textContent = window.location.href;
+        document.getElementById('timestamp').textContent = new Date().toLocaleString();
+        document.getElementById('server-time').textContent = new Date().toISOString();
+
+        // Detect if loaded through proxy
+        if (window.location.pathname.includes('/proxy')) {
+            const badge = document.getElementById('loaded-via');
+            badge.textContent = 'Via Proxy ✅';
+            badge.classList.remove('direct');
+            badge.classList.add('via-proxy');
+        }
+
+        // Cookie functions
+        function setCookie() {
+            const timestamp = Date.now();
+            document.cookie = `test_cookie=${timestamp}; path=/; max-age=3600; SameSite=Lax`;
+            document.cookie = `session_id=session_${Math.random().toString(36).substr(2, 9)}; path=/; max-age=3600; SameSite=Lax`;
+            getCookie();
+            showNotification('Cookies set successfully!');
+        }
+
+        function getCookie() {
+            const cookies = document.cookie || 'No cookies found';
+            document.getElementById('cookie-display').textContent = cookies;
+        }
+
+        function clearCookies() {
+            document.cookie.split(";").forEach(c => {
+                document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+            });
+            getCookie();
+            showNotification('Cookies cleared!');
+        }
+
+        // Theme switcher
+        const themes = [
+            { bg: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)', accent: '#e94560' },
+            { bg: 'linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%)', accent: '#667eea' },
+            { bg: 'linear-gradient(135deg, #134e5e 0%, #71b280 100%)', accent: '#43e97b' },
+            { bg: 'linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%)', accent: '#4facfe' },
+            { bg: 'linear-gradient(135deg, #232526 0%, #414345 100%)', accent: '#ff6b6b' }
+        ];
+        let themeIndex = 0;
+
+        function changeTheme() {
+            themeIndex = (themeIndex + 1) % themes.length;
+            document.body.style.background = themes[themeIndex].bg;
+            document.querySelectorAll('h1, .card h3').forEach(el => {
+                el.style.color = themes[themeIndex].accent;
+            });
+            showNotification('Theme changed!');
+        }
+
+        // Dynamic content
+        let contentCount = 0;
+        function addContent() {
+            contentCount++;
+            const div = document.createElement('div');
+            div.className = 'card';
+            div.innerHTML = `
+                <h3>Dynamic Content #${contentCount}</h3>
+                <p>Added at ${new Date().toLocaleTimeString()}</p>
+                <p style="color: #888;">Random value: ${Math.random().toString(36).substr(2, 12)}</p>
+            `;
+            document.getElementById('dynamic-content').appendChild(div);
+        }
+
+        // Fetch API test
+        async function testFetch() {
+            try {
+                const response = await fetch('/api/test');
+                const data = await response.json();
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.innerHTML = `
+                    <h3>API Response</h3>
+                    <pre style="color: #4CAF50; overflow-x: auto;">${JSON.stringify(data, null, 2)}</pre>
+                `;
+                document.getElementById('dynamic-content').appendChild(div);
+            } catch (err) {
+                showNotification('API test: ' + err.message);
+            }
+        }
+
+        // Simple notification
+        function showNotification(msg) {
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+            
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = msg;
+            notif.style.cssText = `
+                position: fixed; top: 20px; right: 20px; background: #4CAF50;
+                color: white; padding: 12px 24px; border-radius: 8px;
+                animation: slideIn 0.3s ease-out; z-index: 1000;
+            `;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 2000);
+        }
+
+        // Auto-display cookies on load
+        setTimeout(getCookie, 500);
+    </script>
+</body>
+</html>
+

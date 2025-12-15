@@ -1,0 +1,29 @@
+
+{
+  "applicationNodes": [
+    {
+      "translationPath": "assets/i18n/",
+      "behaviorURI": "proxy-test-app.worker.js",
+      "presenterURI": "main.js",
+      "componentTagName": "sko-inc-proxy-test-proxy-test-app"
+    }
+  ],
+  "programNodes": [],
+  "smartSkills": [],
+  "sidebarItems": [
+    {
+      "name": "sko-inc-proxy-test-proxy-test-bar",
+      "iconURI": "assets/icons/proxy-test.svg",
+      "presenterURI": "main.js",
+      "componentTagName": "sko-inc-proxy-test-proxy-test-bar",
+      "behaviorURI": "proxy-test-bar.worker.js",
+      "translationPath": "assets/i18n/"
+    }],
+  "operatorScreens": [
+    {
+      "translationPath": "assets/i18n/",
+      "behaviorURI": "proxy-test-os.worker.js",
+      "presenterURI": "main.js",
+      "componentTagName": "sko-inc-proxy-test-proxy-test-os"
+    }]
+}

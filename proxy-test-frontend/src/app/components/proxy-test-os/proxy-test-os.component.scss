@@ -1,0 +1,13 @@
+@import '../../../styles.scss';
+
+.operator-screen {
+  padding: 20px;
+
+  h2 {
+    margin: 0 0 12px 0;
+  }
+
+  p {
+    color: var(--color-text-secondary, #666666);
+  }
+}

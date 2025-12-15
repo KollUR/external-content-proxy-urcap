@@ -1,0 +1,19 @@
+metadata:
+  vendorID: "sko-inc"
+  urcapID: "proxy-test"
+  vendorName: "Sko Inc"
+  urcapName: "Proxy Test"
+  version: 1.0.0
+artifacts:
+  webArchives:
+  - id: "proxy-test-frontend"
+    folder: "proxy-test-frontend"
+  
+  containers:
+  - id: "proxy-test-backend"
+    image: "proxy-test-backend:latest"
+    ingress:
+    - id: proxy-api
+      containerPort: 40404
+      protocol: http
+      proxyUrl: /

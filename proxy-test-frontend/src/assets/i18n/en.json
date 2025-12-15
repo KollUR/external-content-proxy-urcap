@@ -1,0 +1,31 @@
+{
+    "application": {
+        "nodes": {
+            "sko-inc-proxy-test-proxy-test-app": {
+                "title": "Proxy Test App",
+                "supportiveText": "Proxy Test App - Supportive Text"
+            },
+            "proxy-test-app": {
+                "title": "External Content Proxy",
+                "description": "Proxies external webserver content through a local Docker container",
+                "refresh": "Refresh",
+                "how-it-works": "How It Works",
+                "step1": "Angular requests content from URCap gateway",
+                "step2": "Gateway routes to Nginx container",
+                "step3": "Nginx forwards to external webserver",
+                "step4": "Content displays without cookie issues",
+                "config-hint": "Configure external server in nginx.conf"
+            }
+        }
+    },
+    "sidebar-items": {
+        "sko-inc-proxy-test-proxy-test-bar": {
+            "title": "Proxy Test Bar"
+        }
+    },
+    "operator-screen": {
+        "sko-inc-proxy-test-proxy-test-os": {
+            "title": "Proxy Test Os"
+        }
+    }
+}
